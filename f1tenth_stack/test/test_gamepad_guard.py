@@ -143,6 +143,24 @@ def test_short_gap_does_not_cut(rig):
         run(0.05, lambda: pad.send(pad.report()))
 
 
+def test_slow_steps_do_not_delay_the_cut_past_the_limit(rig):
+    _, plug, run, _ = rig
+    opened(plug, run)
+    _, zeros, last = run(1.5, lambda: gg.time.sleep(0.1))
+    assert last < gg.LIMIT + 0.15 and zeros > 5
+
+
+def test_a_freeze_of_the_computer_does_not_cut_a_healthy_link(rig):
+    _, plug, run, _ = rig
+    pad = opened(plug, run)
+    for _ in range(3):
+        gg.time.sleep(1.0)
+        for _ in range(20):
+            pad.send(pad.report(shoulder=L1))
+        passed, zeros, _ = run(0.1, lambda: pad.send(pad.report(shoulder=L1)))
+        assert passed > 5 and zeros == 0
+
+
 def test_disconnect_and_reconnect(rig):
     _, plug, run, plugged = rig
     pad = opened(plug, run)

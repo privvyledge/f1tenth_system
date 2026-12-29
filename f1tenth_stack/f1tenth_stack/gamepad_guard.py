@@ -33,6 +33,7 @@ from std_msgs.msg import Float64
 
 STALL = 0.20      # s without a new raw report; the longest gap on a healthy link was 0.008 s
 TICK = 0.02       # s; one step never counts for more, so our own delays are not read as silence
+LIMIT = 0.50      # s of real time without a new raw report always cuts, however slow the steps
 REMIND = 30.0     # s between repeated log lines
 VENDOR = '054C'   # Sony
 HIDRAW = '/sys/class/hidraw/*'
@@ -75,7 +76,7 @@ class GamepadGuard(Node):
         self.worst = 0.0              # longest silence since the last log line
         self.mute_until = 0.0
         self.stale_until = 0.0
-        self.previous = self.noted = time.monotonic()
+        self.previous = self.noted = self.heard = time.monotonic()
         self.reason = None            # why it is shut, as last logged
         self.heartbeat_pub = self.create_publisher(Float64, 'command_gate/heartbeat_checked', 10)
         self.stop_pub = self.create_publisher(AckermannDriveStamped, 'estop', 10)
@@ -116,7 +117,7 @@ class GamepadGuard(Node):
         now = time.monotonic()
         new = self.read_new_report()
         if new and now >= self.mute_until:
-            self.worst, self.quiet = max(self.worst, self.quiet), 0.0
+            self.worst, self.quiet, self.heard = max(self.worst, self.quiet), 0.0, now
             if not self.open:
                 free = released(new)
                 if free:
@@ -129,7 +130,7 @@ class GamepadGuard(Node):
                     reason = 'waiting for all buttons to be released'
         else:
             self.quiet += min(now - self.previous, TICK)
-            if self.quiet >= STALL:
+            if self.quiet >= STALL or now - self.heard >= LIMIT:
                 self.open = False
                 reason = reason or 'gamepad silent'
         self.previous = now

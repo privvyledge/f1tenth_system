@@ -7,6 +7,7 @@
   <maintainer email="billyzheng.bz@gmail.com">Hongrui Zheng</maintainer>
   <license>MIT</license>
 
+  <depend>rclpy</depend>
   <depend>ackermann_msgs</depend>
   <depend>urg_node</depend>
   <depend>joy</depend>

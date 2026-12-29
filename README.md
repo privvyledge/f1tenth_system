@@ -95,6 +95,18 @@ On Logitech F-710 joysticks, the LB button is the deadman's switch for teleop, a
    - sensors/core
    - sensors/servo_position_command
 
+### gamepad_guard
+
+Stops the car when the gamepad's Bluetooth link stalls. `joy_node` repeats the last held state, so a stall looks like a held deadman button to everything downstream. The guard watches the gamepad's raw reports instead.
+
+1. Publishes to:
+   - command_gate/heartbeat_checked (set this as the command gate's `heartbeat_topic`)
+   - estop (zero speed while the heartbeat is cut)
+2. Subscribes to:
+   - command_gate/heartbeat
+
+It needs one DualSense gamepad on Bluetooth (other Sony gamepads are untested) and read access to `/dev/hidraw*`. With any other gamepad, or with the DualSense on a USB cable, the car stays still. After a stall, release all buttons to drive again.
+
 ### throttle_interpolator
 
 1. Parameters:

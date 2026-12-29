@@ -26,7 +26,8 @@ setup(
         'console_scripts': [
             'throttle_interpolator = f1tenth_stack.throttle_interpolator:main',
             'tf_publisher = f1tenth_stack.tf_publisher:main',
-            'ackermann_to_twist = f1tenth_stack.ackermann_to_twist:main'
+            'ackermann_to_twist = f1tenth_stack.ackermann_to_twist:main',
+            'gamepad_guard = f1tenth_stack.gamepad_guard:main'
         ],
     },
 )
